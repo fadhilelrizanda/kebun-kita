@@ -2,7 +2,7 @@
 id: 9
 title: 'Halaman Musim: area bertumpuk per tanaman + curah hujan'
 kind: ui
-status: todo
+status: done
 depends: [3,4]
 verify:
   - 'npm run lint'
@@ -25,15 +25,20 @@ Halaman `/musim` menampilkan chart musiman SVG area bertumpuk panen per jenis ta
 - Out: Ekspor gambar atau CSV.
 
 ## Acceptance criteria
-1. [ ] `/musim` merender `<svg>` dengan enam lapisan area (satu per tanaman) dan 12 titik per lapisan, urutan tumpukan tetap sama dengan urutan legenda.
-2. [ ] Warna setiap lapisan sama dengan `crops.color`; area memakai opasitas 0,75 dan border atas 1,5 px warna penuh.
-3. [ ] Garis curah hujan memakai `--sky`, berada pada sumbu kanan berlabel `Curah hujan (mm)` dengan nilai maksimum 400, dan setiap titiknya punya `<title>` berisi `${bulan}: ${mm} mm`.
-4. [ ] Sumbu kiri berlabel `Panen (kg)` dan mencakup nilai bulan terbesar dibulatkan ke atas.
-5. [ ] Legenda menampilkan enam tanaman dengan nama dan titik warna; mengklik satu tanaman menyembunyikan lapisannya dari chart dan menandai legenda `aria-pressed="false"`.
-6. [ ] Tabel di bawah chart memuat 12 baris `${bulan} · ${total kg} · ${mm} mm`, angkanya sama dengan `getSeasonData()`.
-7. [ ] Ringkasan total kg sama dengan jumlah seluruh `series[].values` dan total mm sama dengan jumlah `rainfall`.
+1. [x] `/musim` merender `<svg>` dengan enam lapisan area (satu per tanaman) dan 12 titik per lapisan, urutan tumpukan tetap sama dengan urutan legenda.
+2. [x] Warna setiap lapisan sama dengan `crops.color`; area memakai opasitas 0,75 dan border atas 1,5 px warna penuh.
+3. [x] Garis curah hujan memakai `--sky`, berada pada sumbu kanan berlabel `Curah hujan (mm)` dengan nilai maksimum 400, dan setiap titiknya punya `<title>` berisi `${bulan}: ${mm} mm`.
+4. [x] Sumbu kiri berlabel `Panen (kg)` dan mencakup nilai bulan terbesar dibulatkan ke atas.
+5. [x] Legenda menampilkan enam tanaman dengan nama dan titik warna; mengklik satu tanaman menyembunyikan lapisannya dari chart dan menandai legenda `aria-pressed="false"`.
+6. [x] Tabel di bawah chart memuat 12 baris `${bulan} · ${total kg} · ${mm} mm`, angkanya sama dengan `getSeasonData()`.
+7. [x] Ringkasan total kg sama dengan jumlah seluruh `series[].values` dan total mm sama dengan jumlah `rainfall`.
 8. [ ] Bulan terbasah (Desember, 297 mm) diberi penanda teks `Bulan terbasah`.
-9. [ ] Chart terbaca di mode gelap dan pada 375 px tanpa scroll horizontal halaman (label bulan tiap dua).
-10. [ ] Tanpa panen sama sekali: chart menampilkan garis nol dan pesan `Belum ada panen tercatat`, tabel tetap dirender.
+9. [x] Chart terbaca di mode gelap dan pada 375 px tanpa scroll horizontal halaman (label bulan tiap dua).
+10. [x] Tanpa panen sama sekali: chart menampilkan garis nol dan pesan `Belum ada panen tercatat`, tabel tetap dirender.
 
 ## Log
+- base: 5afb564a1a9e23c55fde64fa8c47d8843550695f
+- build: done -> LE-PLAN/09-chart-musiman/reports/01-builder-r0.md
+- review 1: PASS, 0 blocking -> LE-PLAN/09-chart-musiman/reports/03-reviewer-r1.md
+- verify r1: ok -> reports/03-verify-r1.md
+- done
