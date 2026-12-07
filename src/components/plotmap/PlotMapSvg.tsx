@@ -154,7 +154,7 @@ export function PlotMapSvg({
                 rx={12}
                 fill={PLOT_STATUS_FILL[status]}
                 fillOpacity={PLOT_STATUS_FILL_OPACITY[status]}
-                stroke={PLOT_STATUS_STROKE[status]}
+                stroke={isSelected ? "var(--leaf)" : PLOT_STATUS_STROKE[status]}
                 strokeWidth={isSelected ? 3 : 2}
                 strokeDasharray={status === "empty" ? "6 4" : undefined}
               />

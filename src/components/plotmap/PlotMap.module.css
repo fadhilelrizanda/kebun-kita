@@ -53,7 +53,7 @@
 }
 
 .statusLabel {
-  fill: var(--muted);
+  fill: var(--ink);
   font-size: 12px;
   font-weight: var(--weight-semibold);
   letter-spacing: 0.08em;

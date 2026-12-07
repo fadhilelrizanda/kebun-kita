@@ -125,6 +125,7 @@ describe("PlotMapSvg", () => {
     const selected = group(markup, "A1");
     expect(selected).toContain('aria-selected="true"');
     expect(selected).toContain('stroke-width="3"');
+    expect(selected).toContain('stroke="var(--leaf)"');
     expect(selected).toContain('stroke="var(--sky)"');
     expect(group(markup, "C1")).toContain('aria-selected="false"');
   });
