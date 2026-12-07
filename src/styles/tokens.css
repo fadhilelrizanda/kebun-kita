@@ -82,3 +82,44 @@
   --on-leaf: #1C1712;
   --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
 }
+
+/* Without the boot script, CSS alone still follows the OS. Once the script
+   writes data-theme, the block above owns the choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --bg: #1C1712;
+    --surface: #241D16;
+    --ink: #F2EAD9;
+    --muted: #B8A98F;
+    --border: #3A3025;
+    --leaf: #8FBF7E;
+    --shoot: #7FB069;
+    --terracotta: #D9785F;
+    --earth: #C8B49A;
+    --sky: #7FA8CC;
+    --on-leaf: #1C1712;
+    --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
+  }
+}
+
+/* Printing is always the light paper palette, even from dark mode. */
+@media print {
+  :root,
+  [data-theme='dark'] {
+    color-scheme: light;
+
+    --bg: #F4EFE3;
+    --surface: #FBF8F1;
+    --ink: #2A2218;
+    --muted: #6B5A47;
+    --border: #DED4C0;
+    --leaf: #2F5D3A;
+    --shoot: #7FB069;
+    --terracotta: #C8553D;
+    --earth: #6B4F3A;
+    --sky: #5B8DB8;
+    --on-leaf: #F4EFE3;
+  }
+}

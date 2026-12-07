@@ -41,6 +41,11 @@ describe("Kebun Pagi token sheet", () => {
     expect(dark).toMatch(/--leaf\s*:\s*#8FBF7E/i);
   });
 
+  test("follows the operating system when JavaScript has not set a theme", () => {
+    expect(tokens).toMatch(/@media\s*\(prefers-color-scheme:\s*dark\)/);
+    expect(tokens).toMatch(/:root:not\(\[data-theme\]\)/);
+  });
+
   test("publishes the type, spacing, radius and motion scale from DESIGN.md", () => {
     for (const value of ["12px", "13px", "15px", "17px", "22px", "30px", "44px"]) {
       expect(tokens).toContain(value);

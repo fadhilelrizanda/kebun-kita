@@ -220,6 +220,17 @@
   display: block;
 }
 
+/* No boot script (JS off): mirror the CSS-only dark fallback. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .iconSun {
+    display: none;
+  }
+
+  :root:not([data-theme]) .iconMoon {
+    display: block;
+  }
+}
+
 [data-theme="dark"] .logoutButton:hover {
   background: color-mix(in srgb, var(--leaf) 86%, white);
 }
@@ -328,8 +339,8 @@
   .shell {
     display: block;
     padding: 0;
-    background: #ffffff;
-    color: #000000;
+    background: var(--bg);
+    color: var(--ink);
   }
 
   .header {

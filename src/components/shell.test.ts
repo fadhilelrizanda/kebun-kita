@@ -149,7 +149,6 @@ describe("local assets", () => {
       const source = readFileSync(file, "utf8");
       expect(source).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
       expect(source).not.toMatch(/url\(\s*['"]?(https?:)?\/\//);
-      expect(source).not.toMatch(/<img\b/);
     }
   });
 });

@@ -36,6 +36,8 @@ export function ThemeToggle() {
     if (storedTheme()) return;
     const query = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = (event: MediaQueryListEvent) => {
+      // A choice saved after this listener was attached still wins.
+      if (storedTheme()) return;
       const next: Theme = event.matches ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", next);
       setTheme(next);

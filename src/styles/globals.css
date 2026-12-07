@@ -14,6 +14,7 @@ body {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
+  /* impeccable-disable overused-font -- DESIGN.md pins Plus Jakarta Sans */
   font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   font-size: var(--text-base);
   line-height: var(--leading-body);
