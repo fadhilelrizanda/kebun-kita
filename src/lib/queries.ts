@@ -321,3 +321,37 @@ export function getSeasonData(): SeasonData {
     rainfall: months.map((month) => mmByMonth.get(month) ?? 0),
   };
 }
+
+type NextHarvestRow = {
+  plotCode: string;
+  cropName: string;
+  cropColor: string;
+  expectedHarvestAt: string;
+};
+
+/** The nearest active plantings to their expected harvest date. */
+export function getNextHarvests(limit = 5): readonly NextHarvest[] {
+  const db = getDb();
+  if (!schemaReady(db)) return [];
+
+  const safeLimit = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 0;
+  const rows = db
+    .prepare(
+      `SELECT p.code AS plotCode, c.name AS cropName, c.color AS cropColor,
+              pl.expected_harvest_at AS expectedHarvestAt
+       FROM plantings pl
+       JOIN plots p ON p.id = pl.plot_id
+       JOIN crops c ON c.id = pl.crop_id
+       WHERE pl.expected_harvest_at >= ?
+       ORDER BY pl.expected_harvest_at, pl.id
+       LIMIT ?`,
+    )
+    .all(todayIso(), safeLimit) as NextHarvestRow[];
+
+  return rows.map((row) => ({
+    plotCode: row.plotCode,
+    cropName: row.cropName,
+    cropColor: row.cropColor,
+    expectedHarvestAt: row.expectedHarvestAt,
+  }));
+}

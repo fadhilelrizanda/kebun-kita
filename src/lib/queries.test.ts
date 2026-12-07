@@ -5,6 +5,7 @@ import {
   getCalendarRows,
   getKpi,
   getMonthlyHarvests,
+  getNextHarvests,
   getPlotMap,
   getSeasonData,
 } from "./queries";
@@ -316,5 +317,31 @@ describe("getSeasonData", () => {
 
     expect(season.crops.some((crop) => crop.id === serai.id)).toBe(true);
     expect(series?.values).toEqual(new Array(12).fill(0));
+  });
+});
+
+describe("getNextHarvests", () => {
+  test("returns at most five active plantings closest to harvest", () => {
+    const rows = getNextHarvests(5);
+    const expected = db
+      .prepare(
+        `SELECT p.code AS plotCode, c.name AS cropName, c.color AS cropColor,
+                pl.expected_harvest_at AS expectedHarvestAt
+         FROM plantings pl
+         JOIN plots p ON p.id = pl.plot_id
+         JOIN crops c ON c.id = pl.crop_id
+         WHERE pl.expected_harvest_at >= ?
+         ORDER BY pl.expected_harvest_at, pl.id
+         LIMIT 5`,
+      )
+      .all("2026-12-07");
+
+    expect(rows).toHaveLength(5);
+    expect(rows).toEqual(expected);
+  });
+
+  test("honours a smaller limit", () => {
+    expect(getNextHarvests(2)).toHaveLength(2);
+    expect(getNextHarvests(0)).toHaveLength(0);
   });
 });
