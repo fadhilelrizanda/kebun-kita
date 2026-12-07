@@ -2,7 +2,7 @@
 id: 1
 title: 'Inisialisasi Next.js, skema SQLite, dan seed data'
 kind: infra
-status: todo
+status: done
 depends: []
 verify:
   - 'npm run lint'
@@ -26,13 +26,18 @@ Repository berjalan sebagai aplikasi Next.js TypeScript dengan satu perintah dev
 - Out: Postgres atau layanan database eksternal.
 
 ## Acceptance criteria
-1. [ ] `npm install` lalu `npm run db:reset` selesai dan menghasilkan `data/kebun.db`.
-2. [ ] `npm run db:reset` dua kali berturut-turut memberi hitungan identik: 24 plots, 15 members, 6 crops, 20 plantings, 120–180 harvests, 12 rainfall.
-3. [ ] `plots.code` berisi tepat 24 nilai unik A1 sampai F4 dengan `row` A–F dan `col` 1–4 yang konsisten.
-4. [ ] `crops` berisi Kangkung #7FB069 30, Bayam #4E8B57 35, Cabai rawit #C8553D 90, Tomat #E07A5F 75, Terong #6D4C7D 80, Serai #B5C99A 120.
-5. [ ] `rainfall` berisi 12 baris dengan mm persis 384,346,247,163,128,85,68,58,88,135,219,297 untuk Jan–Des.
-6. [ ] `harvests` hanya berisi `plot_id` dan `crop_id` yang ada, tanggalnya 12 bulan berurutan yang berakhir di bulan berjalan, dan totalnya 120–180 baris.
-7. [ ] `users` berisi satu baris `admin` dengan hash bcrypt yang lolos `bcrypt.compare('admin12345', hash)`.
-8. [ ] `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` exit 0 tanpa file database.
+1. [x] `npm install` lalu `npm run db:reset` selesai dan menghasilkan `data/kebun.db`.
+2. [x] `npm run db:reset` dua kali berturut-turut memberi hitungan identik: 24 plots, 15 members, 6 crops, 20 plantings, 120–180 harvests, 12 rainfall.
+3. [x] `plots.code` berisi tepat 24 nilai unik A1 sampai F4 dengan `row` A–F dan `col` 1–4 yang konsisten.
+4. [x] `crops` berisi Kangkung #7FB069 30, Bayam #4E8B57 35, Cabai rawit #C8553D 90, Tomat #E07A5F 75, Terong #6D4C7D 80, Serai #B5C99A 120.
+5. [x] `rainfall` berisi 12 baris dengan mm persis 384,346,247,163,128,85,68,58,88,135,219,297 untuk Jan–Des.
+6. [x] `harvests` hanya berisi `plot_id` dan `crop_id` yang ada, tanggalnya 12 bulan berurutan yang berakhir di bulan berjalan, dan totalnya 120–180 baris.
+7. [x] `users` berisi satu baris `admin` dengan hash bcrypt yang lolos `bcrypt.compare('admin12345', hash)`.
+8. [x] `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` exit 0 tanpa file database.
 
 ## Log
+- base: c78fe4c59127c2bf8a72d374a7a901d194ee7edb
+- build: done -> LE-PLAN/01-init-schema-seed/reports/01-builder-r0.md
+- review 1: PASS, 0 blocking -> LE-PLAN/01-init-schema-seed/reports/02-reviewer-r1.md
+- verify r1: ok -> reports/02-verify-r1.md
+- done
