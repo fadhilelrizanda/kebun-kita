@@ -2,7 +2,7 @@
 id: 11
 title: 'Latar sidebar kiri mengisi seluruh tinggi halaman yang panjang'
 kind: ui
-status: todo
+status: done
 depends: [4]
 verify:
   - 'npm run lint'
@@ -23,8 +23,14 @@ Pada halaman yang lebih tinggi dari layar (Musim, Ringkasan), lajur sidebar kiri
 - Out: Perubahan markup di `layout.tsx` selain yang mutlak diperlukan untuk latar.
 
 ## Acceptance criteria
-1. [ ] Di viewport 1440 px pada `/musim` dengan dokumen lebih tinggi dari viewport, seluruh tepi kiri 240 px berwarna `--surface` dari atas sampai dasar dokumen, dengan border kanan 1 px `--border` yang juga memanjang penuh; tidak ada piksel `--bg` di kolom itu.
-2. [ ] Sidebar tetap menempel saat scroll: pada scrollY 800 dan 1600, brand "Kebun Kita" dan lima tautan navigasi masih terlihat di viewport (posisi kiri-atas tidak bergeser).
-3. [ ] Latar baru tidak menimpa header atau konten: header tetap sticky di atas dengan latar `--surface` dan border bawah; area konten tidak bergeser satu piksel pun dibanding sebelum perubahan.
+1. [x] Di viewport 1440 px pada `/musim` dengan dokumen lebih tinggi dari viewport, seluruh tepi kiri 240 px berwarna `--surface` dari atas sampai dasar dokumen, dengan border kanan 1 px `--border` yang juga memanjang penuh; tidak ada piksel `--bg` di kolom itu.
+2. [x] Sidebar tetap menempel saat scroll: pada scrollY 800 dan 1600, brand "Kebun Kita" dan lima tautan navigasi masih terlihat di viewport (posisi kiri-atas tidak bergeser).
+3. [x] Latar baru tidak menimpa header atau konten: header tetap sticky di atas dengan latar `--surface` dan border bawah; area konten tidak bergeser satu piksel pun dibanding sebelum perubahan.
 
 ## Log
+- base: 13a8d73feab66507335bfe50d1ae301dd3fceaff
+- build: cancelled -> 
+- build: done -> LE-PLAN/11-sidebar-tinggi-penuh/reports/02-builder-r0.md
+- review 1: PASS, 0 blocking -> LE-PLAN/11-sidebar-tinggi-penuh/reports/03-reviewer-r1.md
+- verify r1: ok -> reports/03-verify-r1.md
+- done
