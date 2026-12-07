@@ -123,6 +123,62 @@ describe("ThemeToggle", () => {
   });
 });
 
+describe("sidebar backdrop", () => {
+  const css = read("components/shell.module.css");
+
+  function declarationsOf(selector: string, source = css): Map<string, string> {
+    const block = new RegExp(
+      `(?:^|\\n)\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([\\s\\S]*?)\\n\\s*\\}`,
+    ).exec(source)?.[1];
+    expect(block).toBeDefined();
+    return new Map(
+      (block ?? "")
+        .split(";")
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+        .map((entry) => {
+          const index = entry.indexOf(":");
+          return [
+            entry.slice(0, index).trim(),
+            entry.slice(index + 1).trim().replace(/\s+/g, " "),
+          ];
+        }),
+    );
+  }
+
+  function mediaBlock(query: string): string {
+    const block = new RegExp(
+      `@media\\s*${query}\\s*\\{([\\s\\S]*?)\\n\\}`,
+    ).exec(css)?.[1];
+    expect(block).toBeDefined();
+    return block ?? "";
+  }
+
+  test("paints the sidebar column full document height", () => {
+    expect(declarationsOf(".shell").get("position")).toBe("relative");
+
+    const backdrop = declarationsOf(".shell::before");
+    expect(backdrop.get("content")).toBe('""');
+    expect(backdrop.get("position")).toBe("absolute");
+    expect(backdrop.get("top")).toBe("0");
+    expect(backdrop.get("bottom")).toBe("0");
+    expect(backdrop.get("left")).toBe("0");
+    expect(backdrop.get("width")).toBe("var(--sidebar-width)");
+    expect(backdrop.get("background")).toBe("var(--surface)");
+    expect(backdrop.get("border-right")).toBe("1px solid var(--border)");
+    expect(backdrop.get("pointer-events")).toBe("none");
+    expect(backdrop.get("z-index")).toBe("0");
+  });
+
+  test("hides the backdrop on phone and print", () => {
+    for (const query of ["\\(max-width:\\s*767px\\)", "print"]) {
+      expect(declarationsOf(".shell::before", mediaBlock(query)).get("display")).toBe(
+        "none",
+      );
+    }
+  });
+});
+
 describe("local assets", () => {
   test("nothing under src requests a font or image from the internet", () => {
     for (const file of sourceFiles(SRC)) {
