@@ -199,6 +199,7 @@ export function seed(db: Database.Database): SeedSummary {
 
     // Twelve consecutive months ending with the current month.
     let harvests = 0;
+    let rainfall = 0;
     for (let offset = -11; offset <= 0; offset += 1) {
       const monthStart = new Date(
         today.getFullYear(),
@@ -236,6 +237,7 @@ export function seed(db: Database.Database): SeedSummary {
         isoDate(monthStart).slice(0, 7),
         RAINFALL_MM[calendarMonth],
       );
+      rainfall += 1;
     }
 
     insertUser.run(ADMIN_USERNAME, hashSync(ADMIN_PASSWORD, ADMIN_SALT));
@@ -246,7 +248,7 @@ export function seed(db: Database.Database): SeedSummary {
       crops: cropRows.length,
       plantings,
       harvests,
-      rainfall: 12,
+      rainfall,
     };
   })();
 
