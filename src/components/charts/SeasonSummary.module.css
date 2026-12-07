@@ -1,0 +1,24 @@
+.summary {
+  padding: var(--space-4) var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+
+.line {
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+@media (max-width: 519px) {
+  .summary {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .line {
+    font-size: var(--text-base);
+  }
+}
