@@ -25,7 +25,15 @@ migrasi, lalu mengisi ulang data demo. Perintah itu aman dijalankan berulang kal
 | -------- | ------------ |
 | `admin`  | `admin12345` |
 
-Nilai ini adalah kredensial dev yang tetap dan dipakai oleh login di plan berikutnya.
+Nilai ini adalah kredensial dev yang tetap; halaman `/login` memakainya.
+
+## Login
+
+Semua halaman dashboard butuh sesi. Tanpa sesi, permintaan diarahkan ke
+`/login?next=<path>`. Setelah masuk, sesi disimpan di cookie `kk_session`
+(`HttpOnly`, `SameSite=Lax`, `Path=/`) selama 7 hari. Tombol **Keluar** di shell
+dashboard menghapus cookie dan kembali ke `/login`. Halaman login hanya menerima
+`next` berupa path relatif di situs yang sama; URL absolut jatuh ke `/`.
 
 ## Perintah
 
@@ -63,5 +71,7 @@ scripts/seed.test.ts     Tes isi seed dan idempotensinya
 
 ## Environment
 
-Salin `.env.example` menjadi `.env.local` bila perlu. `AUTH_SECRET` dipakai oleh
-autentikasi admin pada plan berikutnya; nilai dev boleh dikosongkan.
+Salin `.env.example` menjadi `.env.local` bila perlu. `AUTH_SECRET` menandatangani
+cookie sesi. Bila kosong, aplikasi memakai default dev `dev-only-secret-change-me`
+dan menulis satu peringatan di log; set nilai acak untuk pemakaian nyata. Mengganti
+nilai ini membuat semua sesi lama tidak berlaku.
