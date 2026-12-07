@@ -1,0 +1,10 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.formTitle {
+  color: var(--leaf);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-extrabold);
+}
