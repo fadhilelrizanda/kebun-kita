@@ -1,7 +1,13 @@
 import type Database from "better-sqlite3";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { getCalendarRows, getKpi, getPlotMap } from "./queries";
+import {
+  getCalendarRows,
+  getKpi,
+  getMonthlyHarvests,
+  getPlotMap,
+  getSeasonData,
+} from "./queries";
 import { testDb } from "./test-db";
 
 const NOW = new Date("2026-12-07T12:00:00.000Z");
@@ -183,5 +189,132 @@ describe("getCalendarRows", () => {
 
     expect(Number(past.lastInsertRowid)).toBeGreaterThan(0);
     expect(getCalendarRows()).toHaveLength(20);
+  });
+});
+
+const MONTHS = [
+  "2026-01",
+  "2026-02",
+  "2026-03",
+  "2026-04",
+  "2026-05",
+  "2026-06",
+  "2026-07",
+  "2026-08",
+  "2026-09",
+  "2026-10",
+  "2026-11",
+  "2026-12",
+];
+
+function monthKg(month: string): number {
+  return scalar(
+    "SELECT COALESCE(SUM(kg), 0) AS value FROM harvests WHERE substr(harvested_at, 1, 7) = ?",
+    month,
+  );
+}
+
+describe("getMonthlyHarvests", () => {
+  test("returns twelve consecutive months ending with the current month", () => {
+    const points = getMonthlyHarvests();
+
+    expect(points.map((point) => point.month)).toEqual(MONTHS);
+    for (const point of points) {
+      expect(point.kg).toBe(monthKg(point.month));
+    }
+  });
+
+  test("sums to the total harvest table", () => {
+    const total = getMonthlyHarvests().reduce((sum, point) => sum + point.kg, 0);
+    const tableTotal = scalar("SELECT COALESCE(SUM(kg), 0) AS value FROM harvests");
+
+    expect(total).toBeCloseTo(tableTotal, 10);
+  });
+
+  test("keeps a zero point for a month without harvests", () => {
+    db.prepare("DELETE FROM harvests WHERE substr(harvested_at, 1, 7) = '2026-06'").run();
+
+    const points = getMonthlyHarvests();
+
+    expect(points).toHaveLength(12);
+    expect(points.find((point) => point.month === "2026-06")).toEqual({
+      month: "2026-06",
+      kg: 0,
+    });
+  });
+
+  test("adds two harvests recorded on the same day", () => {
+    db.prepare("DELETE FROM harvests WHERE substr(harvested_at, 1, 7) = '2026-07'").run();
+    db.prepare(
+      "INSERT INTO harvests (plot_id, crop_id, kg, harvested_at) VALUES (1, 1, 2.5, '2026-07-10'), (1, 1, 3, '2026-07-10')",
+    ).run();
+
+    expect(
+      getMonthlyHarvests().find((point) => point.month === "2026-07"),
+    ).toEqual({ month: "2026-07", kg: 5.5 });
+  });
+});
+
+describe("getSeasonData", () => {
+  test("returns crops and a twelve-value series per crop", () => {
+    const season = getSeasonData();
+
+    expect(season.months).toEqual(MONTHS);
+    expect(season.crops.map((crop) => crop.name)).toEqual([
+      "Kangkung",
+      "Bayam",
+      "Cabai rawit",
+      "Tomat",
+      "Terong",
+      "Serai",
+    ]);
+    expect(season.series).toHaveLength(season.crops.length);
+    for (const row of season.series) {
+      expect(row.values).toHaveLength(12);
+      expect(season.crops.some((crop) => crop.id === row.cropId)).toBe(true);
+    }
+  });
+
+  test("sums every crop series to the monthly harvest total", () => {
+    const season = getSeasonData();
+    const seasonTotal = season.series.reduce(
+      (sum, row) => sum + row.values.reduce((rowSum, value) => rowSum + value, 0),
+      0,
+    );
+    const monthlyTotal = getMonthlyHarvests().reduce(
+      (sum, point) => sum + point.kg,
+      0,
+    );
+
+    expect(seasonTotal).toBeCloseTo(monthlyTotal, 10);
+  });
+
+  test("reads rainfall from the table for the same twelve months", () => {
+    const season = getSeasonData();
+    const rainfall = db
+      .prepare("SELECT month, mm FROM rainfall ORDER BY month")
+      .all() as Array<{ month: string; mm: number }>;
+
+    expect(season.rainfall).toEqual(
+      MONTHS.map(
+        (month) => rainfall.find((row) => row.month === month)?.mm ?? 0,
+      ),
+    );
+    expect(season.rainfall).toEqual([
+      384, 346, 247, 163, 128, 85, 68, 58, 88, 135, 219, 297,
+    ]);
+  });
+
+  test("keeps a crop with no harvests in the legend with a zero series", () => {
+    const serai = db
+      .prepare("SELECT id FROM crops WHERE name = 'Serai'")
+      .get() as { id: number };
+    db.prepare("DELETE FROM harvests WHERE crop_id = ?").run(serai.id);
+
+    const season = getSeasonData();
+    const series = season.series.find((row) => row.cropId === serai.id);
+
+    expect(season.crops.some((crop) => crop.id === serai.id)).toBe(true);
+    expect(series?.values).toEqual(new Array(12).fill(0));
   });
 });

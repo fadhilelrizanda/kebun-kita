@@ -226,3 +226,98 @@ export function getCalendarRows(): readonly CalendarRow[] {
     expectedHarvestAt: row.expectedHarvestAt,
   }));
 }
+
+/** The last `count` calendar months as `YYYY-MM`, oldest first, ending this month. */
+function lastMonths(count: number): string[] {
+  const [year, month] = todayIso().split("-").map(Number);
+  const months: string[] = [];
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    const date = new Date(Date.UTC(year, month - 1 - offset, 1));
+    months.push(
+      `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`,
+    );
+  }
+  return months;
+}
+
+type MonthKgRow = { month: string; kg: number };
+
+/** Harvest kilograms for the twelve months ending with the current month. */
+export function getMonthlyHarvests(): readonly MonthlyHarvest[] {
+  const months = lastMonths(12);
+  const db = getDb();
+  if (!schemaReady(db)) {
+    return months.map((month) => ({ month, kg: 0 }));
+  }
+
+  const rows = db
+    .prepare(
+      `SELECT substr(harvested_at, 1, 7) AS month, COALESCE(SUM(kg), 0) AS kg
+       FROM harvests
+       WHERE substr(harvested_at, 1, 7) BETWEEN ? AND ?
+       GROUP BY month`,
+    )
+    .all(months[0], months[months.length - 1]) as MonthKgRow[];
+  const byMonth = new Map(rows.map((row) => [row.month, Number(row.kg)]));
+
+  return months.map((month) => ({ month, kg: byMonth.get(month) ?? 0 }));
+}
+
+type SeasonHarvestRow = { cropId: number; month: string; kg: number };
+type RainfallRow = { month: string; mm: number };
+
+/**
+ * Harvest kilograms per crop per month for the same twelve months as the
+ * monthly series, plus the rainfall line. Crops with no harvests stay in the
+ * legend with a zero series.
+ */
+export function getSeasonData(): SeasonData {
+  const months = lastMonths(12);
+  const db = getDb();
+  if (!schemaReady(db)) {
+    return {
+      crops: [],
+      months,
+      series: [],
+      rainfall: months.map(() => 0),
+    };
+  }
+
+  const crops = db
+    .prepare("SELECT id, name, color FROM crops ORDER BY id")
+    .all() as SeasonCrop[];
+  const harvests = db
+    .prepare(
+      `SELECT crop_id AS cropId, substr(harvested_at, 1, 7) AS month,
+              COALESCE(SUM(kg), 0) AS kg
+       FROM harvests
+       WHERE substr(harvested_at, 1, 7) BETWEEN ? AND ?
+       GROUP BY crop_id, month`,
+    )
+    .all(months[0], months[months.length - 1]) as SeasonHarvestRow[];
+  const rainfall = db
+    .prepare("SELECT month, mm FROM rainfall WHERE month BETWEEN ? AND ?")
+    .all(months[0], months[months.length - 1]) as RainfallRow[];
+
+  const kgByCropMonth = new Map<string, number>();
+  for (const row of harvests) {
+    kgByCropMonth.set(`${row.cropId}:${row.month}`, Number(row.kg));
+  }
+  const mmByMonth = new Map(rainfall.map((row) => [row.month, Number(row.mm)]));
+
+  return {
+    crops: crops.map((crop) => ({
+      id: Number(crop.id),
+      name: crop.name,
+      color: crop.color,
+    })),
+    months,
+    series: crops.map((crop) => ({
+      cropId: Number(crop.id),
+      values: months.map(
+        (month) => kgByCropMonth.get(`${crop.id}:${month}`) ?? 0,
+      ),
+    })),
+    rainfall: months.map((month) => mmByMonth.get(month) ?? 0),
+  };
+}
