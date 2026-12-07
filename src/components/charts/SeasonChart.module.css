@@ -74,10 +74,6 @@
   letter-spacing: 0.02em;
 }
 
-.layer {
-  transition: opacity var(--duration-fast) var(--ease);
-}
-
 .zeroLine {
   stroke: var(--muted);
   stroke-width: 1.5;
@@ -102,6 +98,10 @@
   fill: var(--sky);
   font-size: 11px;
   font-weight: var(--weight-semibold);
+  stroke: var(--surface);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
 .monthLabel {
@@ -165,11 +165,11 @@
   /* The 960-wide view box renders at ~1/3 width on a phone, so labels need
      to be substantially larger in view-box units to stay readable. */
   .monthLabel {
-    font-size: 30px;
+    font-size: 34px;
   }
 
   .axisLabel {
-    font-size: 24px;
+    font-size: 26px;
   }
 
   .axisTitle {
@@ -177,7 +177,7 @@
   }
 
   .wetLabel {
-    font-size: 22px;
+    font-size: 24px;
   }
 }
 

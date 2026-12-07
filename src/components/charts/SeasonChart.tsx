@@ -12,7 +12,7 @@ import { scaleX, scaleY, type ChartFrame } from "./scale";
 
 const RAINFALL_MAX_MM = 400;
 const GRID_LINES = 5;
-export const SEASON_FRAME: ChartFrame = {
+const SEASON_FRAME: ChartFrame = {
   width: 960,
   height: 420,
   top: 56,
@@ -137,16 +137,16 @@ export function SeasonChart({ data }: { readonly data: SeasonData }) {
 
           <text
             className={styles.axisTitle}
-            x={leftEdge - 8}
-            y={SEASON_FRAME.top - 16}
-            textAnchor="end"
+            x={8}
+            y={SEASON_FRAME.top - 26}
+            textAnchor="start"
           >
             Panen (kg)
           </text>
           <text
             className={styles.axisTitle}
             x={SEASON_FRAME.width - 8}
-            y={SEASON_FRAME.top - 16}
+            y={SEASON_FRAME.top - 26}
             textAnchor="end"
           >
             Curah hujan (mm)
@@ -156,7 +156,9 @@ export function SeasonChart({ data }: { readonly data: SeasonData }) {
             if (hidden.includes(crop.name)) return null;
             const upper = layers[layerIndex] ?? zeroLayer;
             const lower =
-              layerIndex === 0 ? zeroLayer : (layers[layerIndex - 1] ?? zeroLayer);
+              layerIndex === 0
+                ? zeroLayer
+                : (layers[layerIndex - 1] ?? zeroLayer);
             const values = series[layerIndex]?.values ?? zeroLayer;
             const isEmpty = values.every(
               (value) => !Number.isFinite(value) || value === 0,
@@ -165,9 +167,7 @@ export function SeasonChart({ data }: { readonly data: SeasonData }) {
             return (
               <path
                 key={crop.id}
-                className={styles.layer}
                 data-season-layer={crop.name}
-                data-layer-index={layerIndex}
                 data-color={crop.color}
                 data-points={upper.length}
                 data-empty={isEmpty ? "true" : undefined}
@@ -214,9 +214,18 @@ export function SeasonChart({ data }: { readonly data: SeasonData }) {
             <text
               className={styles.wetLabel}
               data-wet-month={months[wetIndex]}
-              x={xAt(wetIndex)}
-              y={Math.max(SEASON_FRAME.top + 10, rainY(wettest) - 10)}
-              textAnchor={wetIndex >= months.length - 2 ? "end" : "middle"}
+              x={
+                xAt(wetIndex) +
+                (wetIndex <= 1 ? 10 : wetIndex >= months.length - 2 ? -8 : 0)
+              }
+              y={rainY(wettest) + 22}
+              textAnchor={
+                wetIndex <= 1
+                  ? "start"
+                  : wetIndex >= months.length - 2
+                    ? "end"
+                    : "middle"
+              }
             >
               Bulan terbasah
             </text>
