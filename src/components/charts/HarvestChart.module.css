@@ -1,0 +1,148 @@
+.section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  color: var(--leaf);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.01em;
+}
+
+.caption {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.areaSwatch {
+  width: 18px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--shoot) 35%, transparent),
+    transparent
+  );
+}
+
+.rainSwatch {
+  width: 20px;
+  height: 0;
+  border-top: 2px dashed var(--sky);
+}
+
+.emptyNote {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.chart {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.gridLine {
+  stroke: var(--border);
+  stroke-width: 1;
+  opacity: 0.4;
+}
+
+.axisLabel {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.axisTitle {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.areaTop {
+  stop-color: var(--shoot);
+  stop-opacity: 0.35;
+}
+
+.areaBottom {
+  stop-color: var(--shoot);
+  stop-opacity: 0;
+}
+
+.areaSlice {
+  stroke: none;
+}
+
+.harvestLine {
+  fill: none;
+  stroke: var(--shoot);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rainLine {
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.monthLabel {
+  fill: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 519px) {
+  .monthLabel[data-hide-small="true"] {
+    display: none;
+  }
+
+  .monthLabel {
+    font-size: 20px;
+  }
+
+  .axisLabel {
+    font-size: 16px;
+  }
+
+  .axisTitle {
+    font-size: 15px;
+  }
+}

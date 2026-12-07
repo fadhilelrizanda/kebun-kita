@@ -75,3 +75,48 @@ export function niceMax(values: readonly number[]): number {
     normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10;
   return step * magnitude;
 }
+
+function roundCoordinate(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/**
+ * SVG path for one month's slice of the harvest area. Slices meet at the
+ * midpoint between neighbouring points so their gradient reads as one area,
+ * while each slice still owns a `<title>` for its own month.
+ */
+export function areaSegmentPath(
+  values: readonly number[],
+  max: number,
+  index: number,
+  frame: ChartFrame = CHART_FRAME,
+): string {
+  const points = plotPoints(values, max, frame);
+  const point = points[index];
+  if (!point) return "";
+
+  const baseline = frame.height - frame.bottom;
+  const previous = points[index - 1];
+  const next = points[index + 1];
+  const leftEdge =
+    previous === undefined ? frame.left : (previous.x + point.x) / 2;
+  const rightEdge =
+    next === undefined ? frame.width - frame.right : (point.x + next.x) / 2;
+  const yAtLeft =
+    previous === undefined
+      ? point.y
+      : point.y + ((previous.y - point.y) * (point.x - leftEdge)) / (point.x - previous.x);
+  const yAtRight =
+    next === undefined
+      ? point.y
+      : point.y + ((next.y - point.y) * (rightEdge - point.x)) / (next.x - point.x);
+
+  return [
+    `M ${roundCoordinate(leftEdge)} ${baseline}`,
+    `L ${roundCoordinate(leftEdge)} ${roundCoordinate(yAtLeft)}`,
+    `L ${roundCoordinate(point.x)} ${roundCoordinate(point.y)}`,
+    `L ${roundCoordinate(rightEdge)} ${roundCoordinate(yAtRight)}`,
+    `L ${roundCoordinate(rightEdge)} ${baseline}`,
+    "Z",
+  ].join(" ");
+}

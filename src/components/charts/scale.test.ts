@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   CHART_FRAME,
+  areaSegmentPath,
   niceMax,
   plotPoints,
   scaleX,
@@ -85,5 +86,24 @@ describe("chart frame", () => {
   test("keeps the documented 720 by 280 view box", () => {
     expect(CHART_FRAME.width).toBe(720);
     expect(CHART_FRAME.height).toBe(280);
+  });
+});
+
+describe("areaSegmentPath", () => {
+  test("returns one bounded slice per month, touching its neighbours", () => {
+    const values = [0, 10, 20, 30, 40, 50, 60, 50, 40, 30, 20, 10];
+    const paths = values.map((_, index) =>
+      areaSegmentPath(values, 60, index, SQUARE),
+    );
+
+    expect(paths).toHaveLength(12);
+    for (const path of paths) {
+      expect(path).toMatch(/^M [\d.]+ 90 /);
+      expect(path.endsWith("Z")).toBe(true);
+    }
+  });
+
+  test("returns an empty path outside the series", () => {
+    expect(areaSegmentPath([10, 20], 20, 9, SQUARE)).toBe("");
   });
 });
