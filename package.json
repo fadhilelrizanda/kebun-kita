@@ -11,6 +11,7 @@
     "db:reset": "tsx scripts/seed.ts"
   },
   "dependencies": {
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "jose": "^6.0.0",
