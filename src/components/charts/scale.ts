@@ -72,7 +72,15 @@ export function niceMax(values: readonly number[]): number {
   const magnitude = 10 ** Math.floor(Math.log10(max));
   const normalized = max / magnitude;
   const step =
-    normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10;
+    normalized <= 1
+      ? 1
+      : normalized <= 2
+        ? 2
+        : normalized <= 2.5
+          ? 2.5
+          : normalized <= 5
+            ? 5
+            : 10;
   return step * magnitude;
 }
 
@@ -105,11 +113,14 @@ export function areaSegmentPath(
   const yAtLeft =
     previous === undefined
       ? point.y
-      : point.y + ((previous.y - point.y) * (point.x - leftEdge)) / (point.x - previous.x);
+      : point.y +
+        ((previous.y - point.y) * (point.x - leftEdge)) /
+          (point.x - previous.x);
   const yAtRight =
     next === undefined
       ? point.y
-      : point.y + ((next.y - point.y) * (rightEdge - point.x)) / (next.x - point.x);
+      : point.y +
+        ((next.y - point.y) * (rightEdge - point.x)) / (next.x - point.x);
 
   return [
     `M ${roundCoordinate(leftEdge)} ${baseline}`,

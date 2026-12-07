@@ -6,7 +6,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { describe, expect, test } from "vitest";
 
-import HomePage from "../app/(dashboard)/page";
 import KalenderPage from "../app/(dashboard)/kalender/page";
 import MusimPage from "../app/(dashboard)/musim/page";
 import PanenPage from "../app/(dashboard)/panen/page";
@@ -130,7 +129,6 @@ describe("ThemeToggle", () => {
 
 describe("placeholder pages", () => {
   const pages: Array<[string, ComponentType]> = [
-    ["/", HomePage],
     ["/peta", PetaPage],
     ["/kalender", KalenderPage],
     ["/panen", PanenPage],
