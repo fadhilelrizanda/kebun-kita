@@ -137,18 +137,18 @@ export function validateHarvest(input: unknown): HarvestValidation {
     errors.harvestedAt = MESSAGES.dateFuture;
   }
 
-  if (Object.keys(errors).length > 0) {
+  if (
+    Object.keys(errors).length > 0 ||
+    plotId === null ||
+    cropId === null ||
+    kg === null
+  ) {
     return { ok: false, errors };
   }
 
   return {
     ok: true,
-    value: {
-      plotId: plotId as number,
-      cropId: cropId as number,
-      kg: kg as number,
-      harvestedAt,
-    },
+    value: { plotId, cropId, kg, harvestedAt },
   };
 }
 

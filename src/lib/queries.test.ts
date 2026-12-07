@@ -246,7 +246,6 @@ describe("getCalendarRows", () => {
   });
 
   test("excludes plantings whose expected harvest is in the past", () => {
-    const today = "2026-12-07";
     const past = db
       .prepare(
         `INSERT INTO plantings (plot_id, crop_id, planted_at, expected_harvest_at)
