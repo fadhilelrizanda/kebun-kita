@@ -63,7 +63,6 @@
 
 .date {
   flex: none;
-  margin-left: auto;
   color: var(--muted);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
