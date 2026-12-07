@@ -66,7 +66,8 @@ export function weekTicks(startIso: string, weeks = 12): WeekTick[] {
     return {
       iso,
       x: CALENDAR_TIME.left + ((index * 7) / days) * CALENDAR_TIME.width,
-      label: formatDate(iso),
+      // Day and month only: twelve full dates overlap in the 73 px week columns.
+      label: formatDate(iso).replace(/ \d{4}$/, ""),
     };
   });
 }

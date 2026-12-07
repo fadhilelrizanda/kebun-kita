@@ -29,9 +29,9 @@ describe("weekTicks", () => {
     const ticks = weekTicks(START);
 
     expect(ticks).toHaveLength(12);
-    expect(ticks[0]).toEqual({ iso: START, x: 120, label: "9 Nov 2026" });
+    expect(ticks[0]).toEqual({ iso: START, x: 120, label: "9 Nov" });
     expect(ticks[11].iso).toBe("2027-01-25");
-    expect(ticks[11].label).toBe("25 Jan 2027");
+    expect(ticks[11].label).toBe("25 Jan");
     expect(Number(ticks[1].x - ticks[0].x).toFixed(6)).toBe(WEEK);
     for (let index = 1; index < ticks.length; index += 1) {
       expect(Number(ticks[index].x - ticks[index - 1].x).toFixed(6)).toBe(WEEK);
@@ -40,11 +40,9 @@ describe("weekTicks", () => {
 
   test("keeps labels in date order when the window crosses New Year", () => {
     const labels = weekTicks(START).map((tick) => tick.label);
-    expect(labels).toContain("28 Des 2026");
-    expect(labels).toContain("4 Jan 2027");
-    expect(labels.indexOf("4 Jan 2027")).toBeGreaterThan(
-      labels.indexOf("28 Des 2026"),
-    );
+    expect(labels).toContain("28 Des");
+    expect(labels).toContain("4 Jan");
+    expect(labels.indexOf("4 Jan")).toBeGreaterThan(labels.indexOf("28 Des"));
   });
 });
 

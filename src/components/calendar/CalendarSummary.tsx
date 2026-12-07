@@ -28,11 +28,15 @@ export function CalendarSummary({
       data-ready={ready}
     >
       <p className={styles.summaryLine}>
-        <strong className={styles.number}>{active}</strong> penanaman aktif
+        <span className={styles.summaryGroup}>
+          <strong className={styles.number}>{active}</strong> penanaman aktif
+        </span>
         <span className={styles.separator} aria-hidden="true">
           {" · "}
         </span>
-        <strong className={styles.number}>{ready}</strong> siap panen 14 hari
+        <span className={styles.summaryGroup}>
+          <strong className={styles.number}>{ready}</strong> siap panen 14 hari
+        </span>
       </p>
     </section>
   );

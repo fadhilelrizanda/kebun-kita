@@ -96,7 +96,8 @@ describe("PlantingCalendar", () => {
     expect(ticks).toHaveLength(12);
     expect(ticks[0]).toBe("2026-11-09");
     expect(ticks[11]).toBe("2027-01-25");
-    expect(markup).toContain("9 Nov 2026");
+    expect(markup).toContain("9 Nov");
+    expect(markup).toContain('data-week-date="9 Nov 2026"');
     expect(markup).toContain('data-today-line="true"');
     expect(markup).toMatch(
       /data-today-line="true"[^>]*stroke="var\(--terracotta\)"/,

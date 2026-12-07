@@ -21,6 +21,9 @@ const ROW_HEIGHT = 44;
 const BAR_HEIGHT = 32;
 const BAR_INSET = 6;
 const LABEL_WIDTH = CALENDAR_TIME.left;
+const LABEL_CHAR_WIDTH = 6.4;
+const LABEL_PLATE_HEIGHT = 16;
+const LABEL_PLATE_PADDING = 10;
 
 type PlotRow = {
   readonly code: string;
@@ -60,6 +63,16 @@ function todayX(startIso: string, todayIso: string): number {
     CALENDAR_TIME.days,
   );
   return CALENDAR_TIME.left + (day / CALENDAR_TIME.days) * CALENDAR_TIME.width;
+}
+
+function labelPlateWidth(cropName: string, barWidth: number): number {
+  return Math.max(
+    0,
+    Math.min(
+      barWidth - 8,
+      cropName.length * LABEL_CHAR_WIDTH + LABEL_PLATE_PADDING,
+    ),
+  );
 }
 
 function barTitle(row: CalendarRow, today: string): string {
@@ -125,6 +138,7 @@ export function PlantingCalendar({
                 <text
                   className={styles.weekLabel}
                   data-week-tick={tick.iso}
+                  data-week-date={formatDate(tick.iso)}
                   x={index === 0 ? tick.x + 4 : tick.x}
                   y={20}
                   textAnchor={index === 0 ? "start" : "middle"}
@@ -190,6 +204,7 @@ export function PlantingCalendar({
                         rx={8}
                         fill={row.cropColor}
                         stroke={row.cropColor}
+                        role="img"
                         tabIndex={0}
                         aria-label={barTitle(row, today)}
                       >
@@ -204,14 +219,23 @@ export function PlantingCalendar({
                           rx={8}
                         />
                       </clipPath>
-                      <text
-                        className={styles.barLabel}
-                        clipPath={`url(#${clipId})`}
-                        x={rect.x + 6}
-                        y={y + barHeight / 2 + 4}
-                      >
-                        {row.cropName}
-                      </text>
+                      <g clipPath={`url(#${clipId})`}>
+                        <rect
+                          className={styles.barLabelPlate}
+                          x={rect.x + 4}
+                          y={y + (barHeight - 16) / 2}
+                          width={labelPlateWidth(row.cropName, rect.width)}
+                          height={LABEL_PLATE_HEIGHT}
+                          rx={4}
+                        />
+                        <text
+                          className={styles.barLabel}
+                          x={rect.x + 9}
+                          y={y + barHeight / 2 + 4}
+                        >
+                          {row.cropName}
+                        </text>
+                      </g>
                     </g>
                   );
                 })}
