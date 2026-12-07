@@ -2,11 +2,16 @@ import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { logout } from "@/app/login/actions";
+import { DashboardHeader } from "@/components/DashboardHeader";
+import { SidebarNav } from "@/components/SidebarNav";
+import styles from "@/components/shell.module.css";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { formatDate } from "@/lib/format";
+import { todayIso } from "@/lib/today";
 
 /**
- * Minimal dashboard shell installed here so the logout action has a real
- * caller. The full visual shell arrives in the UI plan.
+ * Dashboard frame: five-destination sidebar, sticky header and the content
+ * column. Pages below it never declare their own chrome or colours.
  */
 export default async function DashboardLayout({
   children,
@@ -19,51 +24,16 @@ export default async function DashboardLayout({
   );
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#F4EFE3",
-        color: "#2A2218",
-        boxSizing: "border-box",
-      }}
-    >
-      <header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 16,
-          padding: "16px 24px",
-          borderBottom: "1px solid #DED4C0",
-          background: "#FBF8F1",
-        }}
-      >
-        <strong style={{ color: "#2F5D3A" }}>Kebun Kita</strong>
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          {session ? (
-            <span style={{ color: "#6B5A47" }}>{session.username}</span>
-          ) : null}
-          <form action={logout} style={{ margin: 0 }}>
-            <button
-              type="submit"
-              style={{
-                minHeight: 44,
-                border: "1px solid #DED4C0",
-                borderRadius: 12,
-                background: "transparent",
-                color: "#2F5D3A",
-                fontSize: 14,
-                fontWeight: 700,
-                padding: "0 16px",
-                cursor: "pointer",
-              }}
-            >
-              Keluar
-            </button>
-          </form>
-        </div>
-      </header>
-      <main style={{ padding: 24 }}>{children}</main>
+    <div className={styles.shell}>
+      <SidebarNav />
+      <div className={styles.workspace}>
+        <DashboardHeader
+          today={formatDate(todayIso())}
+          username={session?.username}
+          logoutAction={logout}
+        />
+        <main className={styles.content}>{children}</main>
+      </div>
     </div>
   );
 }

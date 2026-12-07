@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { Card } from "@/components/ui";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 import { safeNext } from "@/lib/safe-redirect";
 
@@ -28,34 +29,37 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main
       style={{
-        minHeight: "100vh",
+        minHeight: "100dvh",
         display: "grid",
         placeItems: "center",
-        background: "#F4EFE3",
-        color: "#2A2218",
-        padding: 24,
-        boxSizing: "border-box",
+        background: "var(--bg)",
+        color: "var(--ink)",
+        padding: "var(--space-6)",
       }}
     >
-      <section
-        style={{
-          width: "100%",
-          maxWidth: 380,
-          background: "#FBF8F1",
-          border: "1px solid #DED4C0",
-          borderRadius: 18,
-          padding: 32,
-          boxSizing: "border-box",
-        }}
-      >
-        <h1 style={{ margin: 0, fontSize: 28, color: "#2F5D3A" }}>
-          Kebun Kita
-        </h1>
-        <p style={{ marginTop: 8, marginBottom: 24, color: "#6B5A47" }}>
-          Masuk untuk mengelola kebun komunitas.
-        </p>
-        <LoginForm next={next} />
-      </section>
+      <div style={{ width: "100%", maxWidth: 380 }}>
+        <Card>
+          <h1
+            style={{
+              fontSize: "var(--text-xl)",
+              color: "var(--leaf)",
+              letterSpacing: "-0.01em",
+            }}
+          >
+            Kebun Kita
+          </h1>
+          <p
+            style={{
+              marginTop: "var(--space-2)",
+              marginBottom: "var(--space-6)",
+              color: "var(--muted)",
+            }}
+          >
+            Masuk untuk mengelola kebun komunitas.
+          </p>
+          <LoginForm next={next} />
+        </Card>
+      </div>
     </main>
   );
 }

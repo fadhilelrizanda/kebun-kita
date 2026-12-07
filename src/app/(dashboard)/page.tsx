@@ -1,8 +1,16 @@
+import { EmptyState, PageHeader } from "@/components/ui";
+
 export default function HomePage() {
   return (
-    <main>
-      <h1>Kebun Kita</h1>
-      <p>Dashboard kebun komunitas segera hadir.</p>
-    </main>
+    <>
+      <PageHeader
+        title="Ringkasan"
+        description="Keadaan kebun hari ini dalam satu pandangan."
+      />
+      <EmptyState
+        title="Segera hadir"
+        description="KPI petak aktif, tanaman tumbuh, panen bulan ini, dan jumlah anggota akan tampil di sini."
+      />
+    </>
   );
 }

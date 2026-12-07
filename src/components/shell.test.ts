@@ -1,11 +1,16 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createElement } from "react";
+import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { describe, expect, test } from "vitest";
 
+import HomePage from "../app/(dashboard)/page";
+import KalenderPage from "../app/(dashboard)/kalender/page";
+import MusimPage from "../app/(dashboard)/musim/page";
+import PanenPage from "../app/(dashboard)/panen/page";
+import PetaPage from "../app/(dashboard)/peta/page";
 import { Header } from "./Header";
 import { LeafMark } from "./LeafMark";
 import { Sidebar } from "./Sidebar";
@@ -120,6 +125,21 @@ describe("ThemeToggle", () => {
     expect(rootLayout).toContain("kk-theme");
     expect(rootLayout).toContain("prefers-color-scheme");
     expect(rootLayout).toContain("data-theme");
+  });
+});
+
+describe("placeholder pages", () => {
+  const pages: Array<[string, ComponentType]> = [
+    ["/", HomePage],
+    ["/peta", PetaPage],
+    ["/kalender", KalenderPage],
+    ["/panen", PanenPage],
+    ["/musim", MusimPage],
+  ];
+
+  test.each(pages)("%s renders the shared empty state", (_route, Page) => {
+    const markup = renderToStaticMarkup(createElement(Page));
+    expect(markup).toContain("Segera hadir");
   });
 });
 
