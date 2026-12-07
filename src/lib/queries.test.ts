@@ -97,6 +97,7 @@ describe("empty database", () => {
     expect(getPlotMap()).toEqual([]);
     expect(getCalendarRows()).toEqual([]);
     expect(getNextHarvests(5)).toEqual([]);
+    expect(getRecentHarvests(15)).toEqual([]);
     expect(getMonthlyHarvests().every((point) => point.kg === 0)).toBe(true);
     expect(getMonthlyHarvests()).toHaveLength(12);
     expect(getSeasonData()).toEqual({
@@ -130,6 +131,7 @@ describe("empty database", () => {
       expect(getPlotMap()).toEqual([]);
       expect(getCalendarRows()).toEqual([]);
       expect(getNextHarvests(5)).toEqual([]);
+      expect(getRecentHarvests(15)).toEqual([]);
       expect(getMonthlyHarvests()).toEqual(
         MONTHS.map((month) => ({ month, kg: 0 })),
       );
@@ -415,11 +417,11 @@ describe("getNextHarvests", () => {
 describe("getRecentHarvests", () => {
   test("returns the fifteen newest harvests, newest first", () => {
     const plot = db
-      .prepare("SELECT id, code FROM plots WHERE code = 'A1'")
-      .get() as { id: number; code: string };
+      .prepare("SELECT id FROM plots WHERE code = 'A1'")
+      .get() as { id: number };
     const crop = db
-      .prepare("SELECT id, name, color FROM crops WHERE name = 'Kangkung'")
-      .get() as { id: number; name: string; color: string };
+      .prepare("SELECT id FROM crops WHERE name = 'Kangkung'")
+      .get() as { id: number };
     const inserted = db
       .prepare(
         "INSERT INTO harvests (plot_id, crop_id, kg, harvested_at) VALUES (?, ?, ?, ?)",

@@ -1,12 +1,6 @@
 /* Harvest form and recent-harvest table. All colours come from tokens.css so
    the surface follows light and dark mode without a second palette. */
 
-.formTitle {
-  color: var(--leaf);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-extrabold);
-}
-
 .form {
   display: grid;
   gap: var(--space-4);
@@ -233,5 +227,23 @@
 
   .submit {
     justify-self: stretch;
+  }
+
+  .table th,
+  .table td {
+    padding: 8px 4px;
+  }
+
+  .table th {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .table td {
+    font-size: var(--text-sm);
+  }
+
+  .cropCell {
+    gap: 6px;
   }
 }
