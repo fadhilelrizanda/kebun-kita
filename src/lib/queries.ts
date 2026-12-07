@@ -120,3 +120,109 @@ export function getKpi(): Kpi {
     members: Number(row.members),
   };
 }
+
+type PlotRow = {
+  id: number;
+  code: string;
+  row: string;
+  col: number;
+  sizeM2: number;
+  status: PlotStatus;
+  memberName: string | null;
+};
+
+type ActivePlantingRow = {
+  plotId: number;
+  cropName: string;
+  expectedHarvestAt: string;
+};
+
+/** All 24 plots for the garden map, ordered A1..F4, with their active crops. */
+export function getPlotMap(): readonly PlotOnMap[] {
+  const db = getDb();
+  if (!schemaReady(db)) return [];
+
+  const today = todayIso();
+  const plots = db
+    .prepare(
+      `SELECT p.id, p.code, p."row" AS "row", p."col" AS "col",
+              p.size_m2 AS sizeM2, p.status, m.name AS memberName
+       FROM plots p
+       LEFT JOIN members m ON m.id = p.member_id
+       ORDER BY p."row", p."col", p.id`,
+    )
+    .all() as PlotRow[];
+
+  const plantings = db
+    .prepare(
+      `SELECT pl.plot_id AS plotId, c.name AS cropName, pl.expected_harvest_at AS expectedHarvestAt
+       FROM plantings pl
+       JOIN crops c ON c.id = pl.crop_id
+       WHERE pl.expected_harvest_at >= ?
+       ORDER BY pl.plot_id, pl.expected_harvest_at, c.name, pl.id`,
+    )
+    .all(today) as ActivePlantingRow[];
+
+  const cropNames = new Map<number, string[]>();
+  const expectedHarvestAt = new Map<number, string>();
+  for (const planting of plantings) {
+    const names = cropNames.get(planting.plotId) ?? [];
+    names.push(planting.cropName);
+    cropNames.set(planting.plotId, names);
+    if (!expectedHarvestAt.has(planting.plotId)) {
+      expectedHarvestAt.set(planting.plotId, planting.expectedHarvestAt);
+    }
+  }
+
+  return plots.map((plot) => {
+    const names = cropNames.get(plot.id) ?? [];
+    return {
+      id: Number(plot.id),
+      code: plot.code,
+      row: plot.row,
+      col: Number(plot.col),
+      sizeM2: Number(plot.sizeM2),
+      status: plot.status,
+      memberName: names.length > 0 ? plot.memberName : null,
+      cropNames: names,
+      expectedHarvestAt: expectedHarvestAt.get(plot.id) ?? null,
+    };
+  });
+}
+
+type CalendarDbRow = {
+  plantingId: number;
+  plotCode: string;
+  cropName: string;
+  cropColor: string;
+  plantedAt: string;
+  expectedHarvestAt: string;
+};
+
+/** Every active planting as a calendar row, oldest planted date first. */
+export function getCalendarRows(): readonly CalendarRow[] {
+  const db = getDb();
+  if (!schemaReady(db)) return [];
+
+  const rows = db
+    .prepare(
+      `SELECT pl.id AS plantingId, p.code AS plotCode, c.name AS cropName,
+              c.color AS cropColor, pl.planted_at AS plantedAt,
+              pl.expected_harvest_at AS expectedHarvestAt
+       FROM plantings pl
+       JOIN plots p ON p.id = pl.plot_id
+       JOIN crops c ON c.id = pl.crop_id
+       WHERE pl.expected_harvest_at >= ?
+       ORDER BY pl.planted_at, p.code, pl.id`,
+    )
+    .all(todayIso()) as CalendarDbRow[];
+
+  return rows.map((row) => ({
+    plantingId: Number(row.plantingId),
+    plotCode: row.plotCode,
+    cropName: row.cropName,
+    cropColor: row.cropColor,
+    plantedAt: row.plantedAt,
+    expectedHarvestAt: row.expectedHarvestAt,
+  }));
+}
