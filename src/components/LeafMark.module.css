@@ -1,0 +1,8 @@
+.mark {
+  color: var(--leaf);
+  flex: none;
+}
+
+.vein {
+  stroke: var(--surface);
+}
