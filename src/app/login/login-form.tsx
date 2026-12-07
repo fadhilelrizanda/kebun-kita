@@ -11,7 +11,7 @@ const fieldStyle = {
   gap: 6,
   fontSize: 14,
   fontWeight: 600,
-  color: "#6B5A47",
+  color: "var(--muted)",
 } as const;
 
 const inputStyle = {
@@ -19,9 +19,9 @@ const inputStyle = {
   boxSizing: "border-box",
   padding: "10px 12px",
   borderRadius: 8,
-  border: "1px solid #DED4C0",
-  background: "#FFFFFF",
-  color: "#2A2218",
+  border: "1px solid var(--border)",
+  background: "var(--surface)",
+  color: "var(--ink)",
   fontSize: 15,
 } as const;
 
@@ -51,7 +51,7 @@ export function LoginForm({ next }: { next: string }) {
         />
       </label>
       {state.error ? (
-        <p role="alert" style={{ margin: 0, color: "#C8553D", fontSize: 14 }}>
+        <p role="alert" style={{ margin: 0, color: "var(--error)", fontSize: 14 }}>
           {state.error}
         </p>
       ) : null}
@@ -62,8 +62,8 @@ export function LoginForm({ next }: { next: string }) {
           minHeight: 44,
           border: 0,
           borderRadius: 12,
-          background: "#2F5D3A",
-          color: "#F4EFE3",
+          background: "var(--leaf)",
+          color: "var(--on-leaf)",
           fontSize: 15,
           fontWeight: 700,
           cursor: pending ? "progress" : "pointer",

@@ -11,6 +11,33 @@ function declarations(css: string, selectorPattern: RegExp): string {
   return block?.[1] ?? "";
 }
 
+function customColors(css: string, selectorPattern: RegExp): Map<string, string> {
+  const colors = new Map<string, string>();
+  const block = declarations(css, selectorPattern);
+  for (const match of block.matchAll(/(--[\w-]+)\s*:\s*(#[0-9a-f]{3,8})\b/gi)) {
+    colors.set(match[1], match[2]);
+  }
+  return colors;
+}
+
+function luminance(hex: string): number {
+  const channels = hex
+    .replace("#", "")
+    .match(/../g)!
+    .map((part) => parseInt(part, 16) / 255)
+    .map((value) =>
+      value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+    );
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrast(foreground: string, background: string): number {
+  const [lighter, darker] = [luminance(foreground), luminance(background)].sort(
+    (a, b) => b - a,
+  );
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 const PALETTE: Record<string, string> = {
   "--leaf": "#2F5D3A",
   "--shoot": "#7FB069",
@@ -74,4 +101,33 @@ describe("global styles", () => {
       expect(css).not.toMatch(/fonts\.(googleapis|gstatic)\.com/i);
     }
   });
+});
+
+describe("error message contrast", () => {
+  const tokens = read("./tokens.css");
+  const themes: Record<string, Map<string, string>> = {
+    light: customColors(tokens, /:root\s*\{([\s\S]*?)\}/),
+    dark: customColors(
+      tokens,
+      /\[data-theme=['"]dark['"]\]\s*\{([\s\S]*?)\}/,
+    ),
+    "system dark": customColors(
+      tokens,
+      /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{([\s\S]*?)\n\}/,
+    ),
+    print: customColors(tokens, /@media\s*print\s*\{([\s\S]*?)\n\}/),
+  };
+
+  test.each(Object.entries(themes))(
+    "%s keeps the error colour at 4.5:1 on surface and background",
+    (_theme, colors) => {
+      const error = colors.get("--error");
+      expect(error).toBeDefined();
+      for (const surface of ["--surface", "--bg"]) {
+        const background = colors.get(surface);
+        expect(background).toBeDefined();
+        expect(contrast(error!, background!)).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
 });

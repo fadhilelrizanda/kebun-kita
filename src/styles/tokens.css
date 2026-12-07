@@ -19,6 +19,8 @@
   --muted: #6B5A47;
   --border: #DED4C0;
   --on-leaf: #F4EFE3;
+  /* Terracotta darkened so small error text clears 4.5:1 on --surface. */
+  --error: #B5432F;
   --leaf-hover: #264B2F;
   --card-shadow: 0 2px 10px rgba(58, 42, 28, 0.08);
 
@@ -80,6 +82,7 @@
   --earth: #C8B49A;
   --sky: #7FA8CC;
   --on-leaf: #1C1712;
+  --error: #D9785F;
   --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
 }
 
@@ -100,6 +103,7 @@
     --earth: #C8B49A;
     --sky: #7FA8CC;
     --on-leaf: #1C1712;
+    --error: #D9785F;
     --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
   }
 }
@@ -121,5 +125,6 @@
     --earth: #6B4F3A;
     --sky: #5B8DB8;
     --on-leaf: #F4EFE3;
+    --error: #B5432F;
   }
 }
