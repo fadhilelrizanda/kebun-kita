@@ -9,6 +9,8 @@ import {
   getPlotMap,
   getSeasonData,
 } from "./queries";
+import { migrate } from "@/db/migrate";
+
 import { testDb } from "./test-db";
 
 const NOW = new Date("2026-12-07T12:00:00.000Z");
@@ -76,6 +78,70 @@ describe("getKpi", () => {
       monthKg: 0,
       members: 0,
     });
+  });
+});
+
+describe("empty database", () => {
+  test("returns valid empty shapes when the tables have no rows", () => {
+    db.exec(
+      "DELETE FROM harvests; DELETE FROM plantings; DELETE FROM rainfall; DELETE FROM plots; DELETE FROM crops; DELETE FROM members;",
+    );
+
+    expect(getKpi()).toEqual({
+      activePlots: 0,
+      growingCrops: 0,
+      monthKg: 0,
+      members: 0,
+    });
+    expect(getPlotMap()).toEqual([]);
+    expect(getCalendarRows()).toEqual([]);
+    expect(getNextHarvests(5)).toEqual([]);
+    expect(getMonthlyHarvests().every((point) => point.kg === 0)).toBe(true);
+    expect(getMonthlyHarvests()).toHaveLength(12);
+    expect(getSeasonData()).toEqual({
+      crops: [],
+      months: MONTHS,
+      series: [],
+      rainfall: new Array(12).fill(0),
+    });
+  });
+
+  test("does not throw before the schema has been migrated", () => {
+    for (const table of [
+      "harvests",
+      "plantings",
+      "rainfall",
+      "plots",
+      "crops",
+      "members",
+      "users",
+    ]) {
+      db.exec(`DROP TABLE ${table}`);
+    }
+
+    try {
+      expect(getKpi()).toEqual({
+        activePlots: 0,
+        growingCrops: 0,
+        monthKg: 0,
+        members: 0,
+      });
+      expect(getPlotMap()).toEqual([]);
+      expect(getCalendarRows()).toEqual([]);
+      expect(getNextHarvests(5)).toEqual([]);
+      expect(getMonthlyHarvests()).toEqual(
+        MONTHS.map((month) => ({ month, kg: 0 })),
+      );
+      expect(getSeasonData()).toEqual({
+        crops: [],
+        months: MONTHS,
+        series: [],
+        rainfall: new Array(12).fill(0),
+      });
+    } finally {
+      db.exec("DELETE FROM _migrations");
+      migrate(db);
+    }
   });
 });
 
