@@ -2,7 +2,7 @@
 id: 5
 title: 'Halaman Ringkasan: KPI, chart panen 12 bulan, mini peta'
 kind: ui
-status: todo
+status: done
 depends: [3,4]
 verify:
   - 'npm run lint'
@@ -36,3 +36,8 @@ Halaman `/` menampilkan empat kartu KPI dari database, chart SVG panen 12 bulan 
 9. [ ] Menambah satu baris panen lewat SQL membuat KPI `Panen bulan ini` dan total chart naik setelah halaman dimuat ulang.
 
 ## Log
+- base: a4b337314c33dae1c612c2e15c8361476932722a
+- build: done -> LE-PLAN/05-ringkasan-kpi/reports/01-builder-r0.md
+- review 1: PASS, 0 blocking -> LE-PLAN/05-ringkasan-kpi/reports/02-reviewer-r1.md
+- verify r1: ok -> reports/02-verify-r1.md
+- done
