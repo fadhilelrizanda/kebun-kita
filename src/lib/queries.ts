@@ -64,6 +64,15 @@ export type NextHarvest = {
   readonly expectedHarvestAt: string;
 };
 
+export type RecentHarvest = {
+  readonly id: number;
+  readonly plotCode: string;
+  readonly cropName: string;
+  readonly cropColor: string;
+  readonly kg: number;
+  readonly harvestedAt: string;
+};
+
 const REQUIRED_TABLES = [
   "crops",
   "harvests",
@@ -353,5 +362,42 @@ export function getNextHarvests(limit = 5): readonly NextHarvest[] {
     cropName: row.cropName,
     cropColor: row.cropColor,
     expectedHarvestAt: row.expectedHarvestAt,
+  }));
+}
+
+type RecentHarvestRow = {
+  id: number;
+  plotCode: string;
+  cropName: string;
+  cropColor: string;
+  kg: number;
+  harvestedAt: string;
+};
+
+/** Harvest rows joined to their plot and crop, newest harvest first. */
+export function getRecentHarvests(limit = 15): readonly RecentHarvest[] {
+  const db = getDb();
+  if (!schemaReady(db)) return [];
+
+  const safeLimit = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 0;
+  const rows = db
+    .prepare(
+      `SELECT h.id, p.code AS plotCode, c.name AS cropName, c.color AS cropColor,
+              h.kg, h.harvested_at AS harvestedAt
+       FROM harvests h
+       JOIN plots p ON p.id = h.plot_id
+       JOIN crops c ON c.id = h.crop_id
+       ORDER BY h.harvested_at DESC, h.id DESC
+       LIMIT ?`,
+    )
+    .all(safeLimit) as RecentHarvestRow[];
+
+  return rows.map((row) => ({
+    id: Number(row.id),
+    plotCode: row.plotCode,
+    cropName: row.cropName,
+    cropColor: row.cropColor,
+    kg: Number(row.kg),
+    harvestedAt: row.harvestedAt,
   }));
 }

@@ -7,6 +7,7 @@ import {
   getMonthlyHarvests,
   getNextHarvests,
   getPlotMap,
+  getRecentHarvests,
   getSeasonData,
 } from "./queries";
 import { migrate } from "@/db/migrate";
@@ -408,5 +409,57 @@ describe("getNextHarvests", () => {
   test("honours a smaller limit", () => {
     expect(getNextHarvests(2)).toHaveLength(2);
     expect(getNextHarvests(0)).toHaveLength(0);
+  });
+});
+
+describe("getRecentHarvests", () => {
+  test("returns the fifteen newest harvests, newest first", () => {
+    const plot = db
+      .prepare("SELECT id, code FROM plots WHERE code = 'A1'")
+      .get() as { id: number; code: string };
+    const crop = db
+      .prepare("SELECT id, name, color FROM crops WHERE name = 'Kangkung'")
+      .get() as { id: number; name: string; color: string };
+    const inserted = db
+      .prepare(
+        "INSERT INTO harvests (plot_id, crop_id, kg, harvested_at) VALUES (?, ?, ?, ?)",
+      )
+      .run(plot.id, crop.id, 4.2, "2026-12-07");
+
+    const rows = getRecentHarvests(15);
+
+    expect(rows).toHaveLength(15);
+    expect(rows[0]).toEqual({
+      id: Number(inserted.lastInsertRowid),
+      plotCode: "A1",
+      cropName: "Kangkung",
+      cropColor: "#7FB069",
+      kg: 4.2,
+      harvestedAt: "2026-12-07",
+    });
+    const dates = rows.map((row) => row.harvestedAt);
+    expect(dates).toEqual([...dates].sort().reverse());
+  });
+
+  test("orders same-day harvests by newest row first", () => {
+    const first = db
+      .prepare(
+        "INSERT INTO harvests (plot_id, crop_id, kg, harvested_at) VALUES (1, 1, 1, '2026-12-07')",
+      )
+      .run();
+    const second = db
+      .prepare(
+        "INSERT INTO harvests (plot_id, crop_id, kg, harvested_at) VALUES (1, 1, 2, '2026-12-07')",
+      )
+      .run();
+
+    expect(
+      getRecentHarvests(2).map((row) => row.id),
+    ).toEqual([Number(second.lastInsertRowid), Number(first.lastInsertRowid)]);
+  });
+
+  test("honours a smaller limit", () => {
+    expect(getRecentHarvests(1)).toHaveLength(1);
+    expect(getRecentHarvests(0)).toHaveLength(0);
   });
 });
